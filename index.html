@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rasta Control Room — Light</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Epilogue:ital,wght@0,700;0,800;1,700;1,800&family=Figtree:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      /* ── Surface system — warm sand ── */
+      --bg-void: #f5f0e8;
+      --bg-base: #f9f5ee;
+      --bg-raised: #ffffff;
+      --bg-surface: #f0ebe2;
+      --bg-surface-hover: #e8e3d9;
+      --bg-overlay: rgba(255, 255, 255, 0.72);
+
+      /* ── Rasta accents — deeper for light contrast ── */
+      --rasta-red: #c93028;
+      --rasta-red-soft: rgba(201, 48, 40, 0.10);
+      --rasta-red-glow: rgba(201, 48, 40, 0.04);
+      --rasta-gold: #c9960e;
+      --rasta-gold-soft: rgba(201, 150, 14, 0.10);
+      --rasta-gold-glow: rgba(201, 150, 14, 0.04);
+      --rasta-green: #1d8a35;
+      --rasta-green-soft: rgba(29, 138, 53, 0.10);
+      --rasta-green-glow: rgba(29, 138, 53, 0.04);
+
+      /* ── Text hierarchy ── */
+      --text-primary: #1a1d17;
+      --text-secondary: #5a5e54;
+      --text-muted: #8e917e;
+      --text-ghost: #c2c4b8;
+
+      /* ── Borders ── */
+      --border-subtle: rgba(0, 0, 0, 0.05);
+      --border-default: rgba(0, 0, 0, 0.08);
+      --border-hover: rgba(0, 0, 0, 0.14);
+
+      /* ── Typography ── */
+      --font-display: 'Syne', sans-serif;
+      --font-hero: 'Epilogue', sans-serif;
+      --font-body: 'Figtree', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      /* ── Spacing (8pt grid) ── */
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 16px;
+      --space-lg: 24px;
+      --space-xl: 32px;
+      --space-2xl: 48px;
+      --space-3xl: 64px;
+      --space-4xl: 96px;
+      --space-5xl: 128px;
+
+      /* ── Radii ── */
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --radius-xl: 24px;
+
+      /* ── Easing ── */
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      /* ── Focus ── */
+      --focus-ring: 0 0 0 2px var(--bg-base), 0 0 0 4px var(--rasta-green);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* ── Grain texture overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 200px 200px;
+    }
+
+    /* ── Atmospheric gradient orbs — softer on light ── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 600px 400px at 15% 10%, var(--rasta-red-glow), transparent),
+        radial-gradient(ellipse 500px 500px at 85% 8%, var(--rasta-gold-glow), transparent),
+        radial-gradient(ellipse 700px 350px at 50% 55%, var(--rasta-green-glow), transparent);
+    }
+
+    /* ── Main Container ── */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 clamp(var(--space-lg), 5vw, var(--space-3xl));
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      border: none;
+      height: 1px;
+      background: var(--border-subtle);
+      margin: 0;
+    }
+
+    /* ── Hero Section ── */
+    .hero {
+      padding: clamp(var(--space-4xl), 12vh, var(--space-5xl)) 0 0;
+      opacity: 0;
+      animation: slideUp 1s var(--ease-out-expo) 0.15s forwards;
+      overflow: visible;
+    }
+    .hero-content {
+      margin-bottom: clamp(var(--space-2xl), 6vh, var(--space-3xl));
+      overflow: visible;
+    }
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: var(--space-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .hero-eyebrow::before {
+      content: '';
+      width: 24px;
+      height: 1px;
+      background: var(--text-ghost);
+    }
+    .hero-title {
+      font-family: var(--font-hero);
+      font-size: clamp(52px, 8vw, 96px);
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -2.5px;
+      color: var(--text-primary);
+      margin-bottom: var(--space-lg);
+      padding-bottom: 0.25em;
+      overflow: visible;
+    }
+    .hero-title em {
+      font-style: italic;
+      font-weight: 700;
+      display: inline-block;
+      background: linear-gradient(135deg, var(--rasta-green), var(--rasta-gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      padding-right: 0.15em;
+      padding-bottom: 0.2em;
+      margin-right: -0.15em;
+      margin-bottom: -0.2em;
+    }
+    .hero-subtitle {
+      font-size: clamp(16px, 1.8vw, 19px);
+      color: var(--text-secondary);
+      line-height: 1.75;
+      max-width: 560px;
+      font-weight: 300;
+    }
+
+    /* Rasta stripe */
+    .rasta-stripe {
+      display: flex;
+      margin-top: var(--space-xl);
+      height: 3px;
+      width: 72px;
+      border-radius: 3px;
+      overflow: hidden;
+      opacity: 0;
+      animation: fadeIn 1s var(--ease-out-expo) 0.5s forwards;
+    }
+    .rasta-stripe div { flex: 1; }
+    .rasta-stripe .r { background: var(--rasta-red); }
+    .rasta-stripe .y { background: var(--rasta-gold); }
+    .rasta-stripe .g { background: var(--rasta-green); }
+
+    /* Hero Image */
+    .hero-image-wrap {
+      position: relative;
+      opacity: 0;
+      animation: slideUp 1s var(--ease-out-expo) 0.35s forwards;
+    }
+    .hero-image-frame {
+      position: relative;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      border: 1px solid var(--border-default);
+      background: var(--bg-raised);
+      box-shadow:
+        0 4px 24px rgba(0, 0, 0, 0.06),
+        0 1px 3px rgba(0, 0, 0, 0.04),
+        0 12px 48px rgba(0, 0, 0, 0.04);
+    }
+    .hero-image-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 480px;
+      object-fit: cover;
+      object-position: center;
+      border-radius: calc(var(--radius-xl) - 1px);
+    }
+
+    /* Decorative corner marks */
+    .deco-plus {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--text-ghost);
+      user-select: none;
+      line-height: 1;
+      transition: color 0.4s var(--ease-out-quart);
+    }
+    .hero-image-wrap:hover .deco-plus { color: var(--text-muted); }
+    .deco-plus.tl { top: -20px; left: -10px; }
+    .deco-plus.tr { top: -20px; right: -10px; }
+    .deco-plus.bl { bottom: -20px; left: -10px; }
+    .deco-plus.br { bottom: -20px; right: -10px; }
+
+    .hero-image-label {
+      position: absolute;
+      bottom: -16px;
+      right: var(--space-lg);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--bg-void);
+      padding: var(--space-xs) var(--space-md);
+    }
+
+    /* ── Apps Section ── */
+    .apps-section {
+      padding: clamp(var(--space-4xl), 10vh, var(--space-5xl)) 0;
+    }
+    .section-header {
+      text-align: center;
+      margin-bottom: clamp(var(--space-2xl), 6vh, var(--space-4xl));
+      opacity: 0;
+      animation: fadeIn 0.9s var(--ease-out-expo) 0.6s forwards;
+    }
+    .section-header h2 {
+      font-family: var(--font-display);
+      font-size: clamp(34px, 4.5vw, 52px);
+      font-weight: 700;
+      letter-spacing: -1px;
+      color: var(--text-primary);
+      margin-bottom: var(--space-md);
+    }
+    .section-header p {
+      font-size: 15px;
+      color: var(--text-muted);
+      font-weight: 400;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── App Cards — warm elevated surfaces ── */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      background: var(--border-default);
+      box-shadow:
+        0 0 0 1px var(--border-subtle),
+        0 2px 12px rgba(0, 0, 0, 0.03),
+        0 8px 32px rgba(0, 0, 0, 0.04);
+    }
+
+    .app-card {
+      position: relative;
+      background: var(--bg-surface);
+      padding: clamp(var(--space-lg), 3vw, var(--space-2xl));
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      transition:
+        background 0.5s var(--ease-out-quart),
+        transform 0.2s var(--ease-out-expo);
+      cursor: pointer;
+      opacity: 0;
+    }
+    .app-card:nth-child(1) { animation: slideUp 0.7s var(--ease-out-expo) 0.7s forwards; }
+    .app-card:nth-child(2) { animation: slideUp 0.7s var(--ease-out-expo) 0.82s forwards; }
+    .app-card:nth-child(3) { animation: slideUp 0.7s var(--ease-out-expo) 0.94s forwards; }
+    .app-card:nth-child(4) { animation: slideUp 0.7s var(--ease-out-expo) 1.06s forwards; }
+    .app-card:nth-child(5) { animation: slideUp 0.7s var(--ease-out-expo) 1.18s forwards; }
+    .app-card:nth-child(6) { animation: slideUp 0.7s var(--ease-out-expo) 1.30s forwards; }
+
+    /* ── Card states ── */
+    .app-card:hover {
+      background: var(--bg-surface-hover);
+    }
+    .app-card:active {
+      transform: scale(0.985);
+      transition-duration: 0.1s;
+    }
+    .app-card:focus-visible {
+      box-shadow: var(--focus-ring);
+      z-index: 2;
+    }
+
+    /* Color accent bar on hover per card */
+    .app-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      opacity: 0;
+      transition: opacity 0.5s var(--ease-out-quart);
+    }
+    .app-card:nth-child(1)::before { background: linear-gradient(90deg, transparent, var(--rasta-green), transparent); }
+    .app-card:nth-child(2)::before { background: linear-gradient(90deg, transparent, var(--rasta-gold), transparent); }
+    .app-card:nth-child(3)::before { background: linear-gradient(90deg, transparent, var(--rasta-red), transparent); }
+    .app-card:nth-child(4)::before { background: linear-gradient(90deg, transparent, var(--rasta-green), transparent); }
+    .app-card:nth-child(5)::before { background: linear-gradient(90deg, transparent, var(--rasta-gold), transparent); }
+    .app-card:nth-child(6)::before { background: linear-gradient(90deg, transparent, var(--rasta-red), transparent); }
+    .app-card:hover::before { opacity: 1; }
+
+    /* Numbered badge */
+    .app-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: transparent;
+      border: 1.5px solid var(--border-hover);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: var(--space-lg);
+      transition: border-color 0.4s ease, color 0.4s ease, background-color 0.4s ease;
+    }
+    .app-card:nth-child(1):hover .app-badge { border-color: var(--rasta-green); color: var(--rasta-green); background: var(--rasta-green-soft); }
+    .app-card:nth-child(2):hover .app-badge { border-color: var(--rasta-gold); color: var(--rasta-gold); background: var(--rasta-gold-soft); }
+    .app-card:nth-child(3):hover .app-badge { border-color: var(--rasta-red); color: var(--rasta-red); background: var(--rasta-red-soft); }
+    .app-card:nth-child(4):hover .app-badge { border-color: var(--rasta-green); color: var(--rasta-green); background: var(--rasta-green-soft); }
+    .app-card:nth-child(5):hover .app-badge { border-color: var(--rasta-gold); color: var(--rasta-gold); background: var(--rasta-gold-soft); }
+    .app-card:nth-child(6):hover .app-badge { border-color: var(--rasta-red); color: var(--rasta-red); background: var(--rasta-red-soft); }
+
+    .app-category {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--text-ghost);
+      margin-bottom: var(--space-md);
+      transition: color 0.4s ease;
+    }
+    .app-card:hover .app-category { color: var(--text-muted); }
+
+    .app-name {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 2.5vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--text-primary);
+      line-height: 1.15;
+      margin-bottom: var(--space-md);
+    }
+    .app-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      font-weight: 300;
+      margin-bottom: var(--space-lg);
+    }
+    .app-link-text {
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: gap 0.4s var(--ease-out-expo), color 0.4s ease;
+    }
+    .app-card:hover .app-link-text {
+      color: var(--text-primary);
+      gap: 14px;
+    }
+    .app-link-text svg {
+      transition: transform 0.4s var(--ease-out-expo);
+    }
+    .app-card:hover .app-link-text svg {
+      transform: translate(3px, -3px);
+    }
+
+    /* ── Footer ── */
+    .footer {
+      padding: var(--space-2xl) 0 var(--space-3xl);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0;
+      animation: fadeIn 0.8s var(--ease-out-expo) 1.3s forwards;
+    }
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .footer-rasta-bar {
+      display: flex;
+      gap: 3px;
+    }
+    .footer-rasta-bar div {
+      width: 16px;
+      height: 3px;
+      border-radius: 2px;
+    }
+    .footer-text {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 1024px) {
+      .apps-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 600px) {
+      .apps-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-title {
+        letter-spacing: -1.5px;
+      }
+      .footer {
+        flex-direction: column;
+        gap: var(--space-md);
+        text-align: center;
+      }
+    }
+
+    /* ── Reduced motion ── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ── Global focus reset ── */
+    :focus { outline: none; }
+    :focus-visible { box-shadow: var(--focus-ring); border-radius: var(--radius-sm); }
+    a:focus-visible { border-radius: var(--radius-md); }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-content">
+        <div class="hero-eyebrow">Personal Hub</div>
+        <h1 class="hero-title">
+          Your <em>mission control</em> for everything
+        </h1>
+        <div class="rasta-stripe">
+          <div class="r"></div>
+          <div class="y"></div>
+          <div class="g"></div>
+        </div>
+      </div>
+      <div class="hero-image-wrap">
+        <span class="deco-plus tl">+</span>
+        <span class="deco-plus tr">+</span>
+        <span class="deco-plus bl">+</span>
+        <span class="deco-plus br">+</span>
+        <div class="hero-image-frame">
+          <img src="rasta-hero.png" alt="Rasta Control Room" />
+        </div>
+        <div class="hero-image-label">Command Center</div>
+      </div>
+    </section>
+
+    <hr class="divider" style="margin-top: var(--space-2xl);">
+
+    <!-- Apps Section -->
+    <section class="apps-section" id="apps">
+      <div class="section-header">
+        <h2>Active Systems</h2>
+        <p>Six tools built for daily life</p>
+      </div>
+
+      <div class="apps-grid">
+
+        <a href="https://irie-zen.vercel.app/" target="_blank" rel="noopener" class="app-card">
+          <div class="app-badge">1</div>
+          <div class="app-category">Wellness</div>
+          <div class="app-name">Irie Zen</div>
+          <div class="app-desc">Meditation and mindfulness companion. Find your center and cultivate inner peace.</div>
+          <span class="app-link-text">
+            Open app
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 13L13 1M13 1H5M13 1V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </a>
+
+        <a href="https://rastafoodtracker.vercel.app/" target="_blank" rel="noopener" class="app-card">
+          <div class="app-badge">2</div>
+          <div class="app-category">Nutrition</div>
+          <div class="app-name">Rasta Food Tracker</div>
+          <div class="app-desc">Track nutrition, meals, and dietary goals. Stay fueled and intentional about what goes in.</div>
+          <span class="app-link-text">
+            Open app
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 13L13 1M13 1H5M13 1V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </a>
+
+        <a href="https://chicago-2026.vercel.app" target="_blank" rel="noopener" class="app-card">
+          <div class="app-badge">3</div>
+          <div class="app-category">Travel</div>
+          <div class="app-name">Chicago 2026</div>
+          <div class="app-desc">Your curated guide for the extended summer trip. Neighborhoods, eats, and hidden gems.</div>
+          <span class="app-link-text">
+            Open app
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 13L13 1M13 1H5M13 1V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </a>
+
+        <a href="https://ai-resources-nine.vercel.app" target="_blank" rel="noopener" class="app-card">
+          <div class="app-badge">4</div>
+          <div class="app-category">Technology</div>
+          <div class="app-name">AI Resources</div>
+          <div class="app-desc">Curated collection of AI tools, research, and references for the frontier.</div>
+          <span class="app-link-text">
+            Open app
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 13L13 1M13 1H5M13 1V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </a>
+
+        <a href="http://192.168.0.120:8888/dashboard_live.html" target="_blank" rel="noopener" class="app-card">
+          <div class="app-badge">5</div>
+          <div class="app-category">Finance</div>
+          <div class="app-name">Trend Following Bot</div>
+          <div class="app-desc">Live trading dashboard for trend following strategies. Monitor signals, positions, and performance in real time.</div>
+          <span class="app-link-text">
+            Open app
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 13L13 1M13 1H5M13 1V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </a>
+
+        <a href="https://restaurant-deploy-nine.vercel.app/priority-editor" target="_blank" rel="noopener" class="app-card">
+          <div class="app-badge">6</div>
+          <div class="app-category">Dining</div>
+          <div class="app-name">Restaurant Priority</div>
+          <div class="app-desc">Manage your Scottsdale restaurant wishlist. Drag to reorder, track favorites, and plan your next meal out.</div>
+          <span class="app-link-text">
+            Open app
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 13L13 1M13 1H5M13 1V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </a>
+
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-left">
+        <div class="footer-rasta-bar">
+          <div style="background:var(--rasta-red)"></div>
+          <div style="background:var(--rasta-gold)"></div>
+          <div style="background:var(--rasta-green)"></div>
+        </div>
+        <span class="footer-text">Rasta Control Room</span>
+      </div>
+      <span class="footer-text">One Love &mdash; 2026</span>
+    </footer>
+
+  </div>
+
+</body>
+</html>
